@@ -283,24 +283,33 @@ public class WifiP2pGroup implements Parcelable {
 
     /** @hide */
     public void setClientInterfaceMacAddress(@NonNull String deviceAddress,
-            @NonNull final MacAddress interfaceMacAddress) {
+            @Nullable final MacAddress interfaceMacAddress) {
+        if (interfaceMacAddress == null) {
+            Log.w("setClientInterfaceMacAddress", "Ignore null interfaceAddress for device: "
+                    + deviceAddress);
+            return;
+        }
         for (WifiP2pDevice client : mClients) {
             if (client.deviceAddress.equals(deviceAddress)) {
                 Log.i("setClientInterfaceMacAddress", " device: " + deviceAddress
-                        + " interfaceAddress: " + interfaceMacAddress.toString());
+                        + " interfaceAddress: " + interfaceMacAddress);
                 client.setInterfaceMacAddress(interfaceMacAddress);
                 break;
             }
         }
     }
     /** @hide */
-    public void setClientIpAddress(@NonNull final MacAddress interfaceMacAddress,
+    public void setClientIpAddress(@Nullable final MacAddress interfaceMacAddress,
             @NonNull final InetAddress ipAddress) {
+        if (interfaceMacAddress == null) {
+            Log.w("setClientIpAddress", "Ignore null interfaceAddress");
+            return;
+        }
         for (WifiP2pDevice client : mClients) {
-            if (client.getInterfaceMacAddress().equals(interfaceMacAddress)) {
+            if (interfaceMacAddress.equals(client.getInterfaceMacAddress())) {
                 Log.i("setClientIpAddress", "Update the IP address"
                         + " device: " + client.deviceAddress + " interfaceAddress: "
-                        + interfaceMacAddress.toString() + " IP: " + ipAddress.getHostAddress());
+                        + interfaceMacAddress + " IP: " + ipAddress.getHostAddress());
                 client.setIpAddress(ipAddress);
                 break;
             }

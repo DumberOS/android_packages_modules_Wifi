@@ -5031,10 +5031,15 @@ public class WifiP2pServiceImpl extends IWifiP2pManager.Stub {
                             } else {
                                 mGroup.addClient(deviceAddress);
                             }
-                            mGroup.setClientInterfaceMacAddress(deviceAddress, interfaceMacAddress);
-                            if (SdkLevel.isAtLeastV() && device.getIpAddress() != null) {
-                                mGroup.setClientIpAddress(interfaceMacAddress,
-                                        device.getIpAddress());
+                            if (interfaceMacAddress != null) {
+                                mGroup.setClientInterfaceMacAddress(
+                                        deviceAddress, interfaceMacAddress);
+                                if (SdkLevel.isAtLeastV() && device.getIpAddress() != null) {
+                                    mGroup.setClientIpAddress(interfaceMacAddress,
+                                            device.getIpAddress());
+                                }
+                            } else {
+                                loge("Missing client interface MAC address for " + deviceAddress);
                             }
                             mPeers.updateStatus(deviceAddress, WifiP2pDevice.CONNECTED);
                             if (mVerboseLoggingEnabled) logd(getName() + " ap sta connected");

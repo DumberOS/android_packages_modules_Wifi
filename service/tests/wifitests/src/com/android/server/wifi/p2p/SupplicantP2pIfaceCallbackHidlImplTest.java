@@ -31,6 +31,7 @@ import android.app.test.MockAnswerUtil.AnswerWithArguments;
 import android.hardware.wifi.supplicant.V1_0.ISupplicantP2pIfaceCallback;
 import android.hardware.wifi.supplicant.V1_0.ISupplicantP2pIfaceCallback.P2pStatusCode;
 import android.hardware.wifi.supplicant.V1_0.WpsConfigMethods;
+import android.net.MacAddress;
 import android.net.wifi.WpsInfo;
 import android.net.wifi.p2p.WifiP2pConfig;
 import android.net.wifi.p2p.WifiP2pDevice;
@@ -543,6 +544,8 @@ public class SupplicantP2pIfaceCallbackHidlImplTest extends WifiBaseTest {
         mDut.onStaAuthorized(mDeviceAddress1Bytes, mDeviceAddress2Bytes);
         verify(mMonitor).broadcastP2pApStaConnected(any(String.class), p2pDeviceCaptor.capture());
         assertEquals(mDeviceAddress2String, p2pDeviceCaptor.getValue().deviceAddress);
+        assertEquals(MacAddress.fromString(mDeviceAddress1String),
+                p2pDeviceCaptor.getValue().getInterfaceMacAddress());
     }
 
     /**
@@ -557,6 +560,8 @@ public class SupplicantP2pIfaceCallbackHidlImplTest extends WifiBaseTest {
         mDut.onStaAuthorized(mDeviceAddress1Bytes, NativeUtil.ANY_MAC_BYTES);
         verify(mMonitor).broadcastP2pApStaConnected(any(String.class), p2pDeviceCaptor.capture());
         assertEquals(mDeviceAddress1String, p2pDeviceCaptor.getValue().deviceAddress);
+        assertEquals(MacAddress.fromString(mDeviceAddress1String),
+                p2pDeviceCaptor.getValue().getInterfaceMacAddress());
     }
 
     // TLVS hex data encoded as a hex string.
@@ -706,6 +711,8 @@ public class SupplicantP2pIfaceCallbackHidlImplTest extends WifiBaseTest {
                 ArgumentCaptor.forClass(WifiP2pDevice.class);
         verify(mMonitor).broadcastP2pApStaDisconnected(eq(mIface), p2pDeviceCaptor.capture());
         assertEquals(mDeviceAddress2String, p2pDeviceCaptor.getValue().deviceAddress);
+        assertEquals(MacAddress.fromString(mDeviceAddress1String),
+                p2pDeviceCaptor.getValue().getInterfaceMacAddress());
     }
     /**
      * Converts hex string to byte array.
